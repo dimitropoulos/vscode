@@ -6,6 +6,12 @@
 import type { Attachment, CopilotClient, SessionEvent, SessionEventPayload, SkillInvokedData, ToolExecutionCompleteContent } from '@microsoft/copilot-sdk';
 import { mock } from '../../../../base/test/common/mock.js';
 
+/**
+ * The events of the SDK by their type. Use `SessionEventByType[K]` instead of `SessionEventPayload<K>` in
+ * generic helpers: the SDK's type goes through the whole union again for every call, and this is a lookup.
+ */
+export type SessionEventByType = { [E in SessionEvent as E['type']]: E };
+
 export function createUnmanagedCopilotSettings(): CopilotClient['rpc']['managedSettings'] {
 	return new class extends mock<CopilotClient['rpc']['managedSettings']>() {
 		override resolve = async () => {

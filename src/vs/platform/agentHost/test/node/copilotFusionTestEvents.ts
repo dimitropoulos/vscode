@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { SessionEventPayload, SessionEventType } from '@microsoft/copilot-sdk';
+import type { SessionEventByType } from './copilotTestEvents.js';
 
 const phase = { fusionId: 'fusion-1', phaseId: 'phase-1', phaseKind: 'repair', role: 'solver', conversationScope: 'root', model: 'model-a' } as const;
 const usage = { requestCount: 1, inputTokens: 10, outputTokens: 4, cachedTokens: 0, totalNanoAiu: 100 };
@@ -46,8 +47,8 @@ export const fusionMainPassTestData = {
 	phaseCompleted: { ...fusionTestData.phaseCompleted, phaseKind: 'primary' } satisfies SessionEventPayload<'assistant.fusion_phase_completed'>['data'],
 };
 
-export function fusionTestEvent<K extends SessionEventType>(type: K, data: SessionEventPayload<K>['data'], overrides?: Partial<Omit<SessionEventPayload<K>, 'type' | 'data'>>): SessionEventPayload<K> {
+export function fusionTestEvent<K extends SessionEventType>(type: K, data: SessionEventByType[K]['data'], overrides?: Partial<Omit<SessionEventByType[K], 'type' | 'data'>>): SessionEventByType[K] {
 	// K checks the payload at the call site; TypeScript cannot reconstruct the generic discriminated union.
 	// eslint-disable-next-line local/code-no-dangerous-type-assertions
-	return { type, data, id: `event:${type}`, timestamp: '2026-09-18T12:00:00Z', parentId: null, ephemeral: type === 'session.fusion_route_started' || type === 'assistant.fusion_phase_started' || type === 'assistant.fusion_phase_activity', ...overrides } as SessionEventPayload<K>;
+	return { type, data, id: `event:${type}`, timestamp: '2026-09-18T12:00:00Z', parentId: null, ephemeral: type === 'session.fusion_route_started' || type === 'assistant.fusion_phase_started' || type === 'assistant.fusion_phase_activity', ...overrides } as SessionEventByType[K];
 }

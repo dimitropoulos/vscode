@@ -63,24 +63,26 @@ const isCI = !!process.env['CI'] || !!process.env['BUILD_ARTIFACTSTAGINGDIRECTOR
 const useCdnSourceMapsForPackagingTasks = isCI;
 const stripSourceMapsInPackagingTasks = isCI;
 
-const coreCIOutBuildTask = task.series(
+const createCoreCIOutBuildTask = (tsconfig: string) => task.series(
 	checkApiProposalNamesTask,
 	copyCodiconsTask,
 	compileNonNativeExtensionsBuildTask,
 	compileExtensionMediaBuildTask,
 	writeISODate('out-build'),
 	// Type-check with tsgo (no emit)
-	task.define('tsgo-typecheck', () => spawnTsgo(path.join(root, 'src', 'tsconfig.json'), { taskName: 'tsgo-typecheck', noEmit: true })),
+	task.define('tsgo-typecheck', () => spawnTsgo(path.join(root, 'src', tsconfig), { taskName: 'tsgo-typecheck', noEmit: true })),
 	// Transpile individual files to out-build first (for unit tests)
 	task.define('esbuild-out-build', () => runEsbuildTranspile('out-build', false)),
 );
 
 // Pull request CI does not use the minified bundles, so it stops after transpiling to out-build.
 // The product builds run core-ci, which also builds the bundles.
-task.task(task.define('core-ci-pr', coreCIOutBuildTask));
+// It type checks with useDefineForClassFields, so that a pull request doesn't need define-class-fields-check
+// next to it, which checks all of src a second time. The product build has both.
+task.task(task.define('core-ci-pr', createCoreCIOutBuildTask('tsconfig.defineClassFields.json')));
 
 task.task(task.define('core-ci', task.series(
-	coreCIOutBuildTask,
+	createCoreCIOutBuildTask('tsconfig.json'),
 	// Then bundle for shipping (bundles also write NLS files to out-build)
 	task.parallel(
 		task.define('esbuild-vscode-min', () => runEsbuildBundle('out-vscode-min', true, true, 'desktop', `${sourceMappingURLBase}/core`)),
