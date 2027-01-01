@@ -66,7 +66,7 @@ import { AgentHookOutcome, AgentSystemNotificationKind, AgentSystemNotificationS
 import { readAgentSandboxDiagnostics, readAgentSandboxLocalNetworkRequired } from '../../common/meta/agentSandboxDiagnostics.js';
 import { toSlashCommandResourceMeta } from '../../common/meta/agentSlashCommandOutputMeta.js';
 import { mintedTestChatOwner } from '../common/mintedChatUri.js';
-import { createUnmanagedCopilotSettings, toSessionEvents } from './copilotTestEvents.js';
+import { createUnmanagedCopilotSettings, toSessionEvents, type SessionEventByType } from './copilotTestEvents.js';
 import { computerUsePermissionSchema, TestComputerUseConfiguration } from './copilotComputerUseTestUtils.js';
 import { fusionMainPassTestData, fusionTestData } from './copilotFusionTestEvents.js';
 import { IDiffComputeService } from '../../common/diffComputeService.js';
@@ -465,8 +465,8 @@ class MockCopilotSession {
 	}
 
 	/** Push an event through to all registered handlers of the given type. */
-	fire<K extends SessionEventType>(type: K, data: SessionEventPayload<K>['data'], overrides?: Partial<Omit<SessionEventPayload<K>, 'type' | 'data'>>): void {
-		const event = { type, data, id: 'evt-1', timestamp: new Date().toISOString(), parentId: null, ...overrides } as SessionEventPayload<K>;
+	fire<K extends SessionEventType>(type: K, data: SessionEventByType[K]['data'], overrides?: Partial<Omit<SessionEventByType[K], 'type' | 'data'>>): void {
+		const event = { type, data, id: 'evt-1', timestamp: new Date().toISOString(), parentId: null, ...overrides } as SessionEventByType[K];
 		this._accumulateUsageMetrics(type, data, overrides?.agentId);
 		const set = this._handlers.get(type);
 		if (set) {
